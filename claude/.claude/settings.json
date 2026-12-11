@@ -13,132 +13,24 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "sonnet",
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/home/ilbey/.nvm/versions/node/v24.14.1/bin/node\" \"/home/ilbey/.claude/hooks/gsd-check-update.js\""
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"/home/ilbey/.claude/hooks/gsd-session-state.sh\""
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Bash|Edit|Write|MultiEdit|Agent|Task",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/home/ilbey/.nvm/versions/node/v24.14.1/bin/node\" \"/home/ilbey/.claude/hooks/gsd-context-monitor.js\"",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "Read",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/home/ilbey/.nvm/versions/node/v24.14.1/bin/node\" \"/home/ilbey/.claude/hooks/gsd-read-injection-scanner.js\"",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"/home/ilbey/.claude/hooks/gsd-phase-boundary.sh\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/home/ilbey/.nvm/versions/node/v24.14.1/bin/node\" \"/home/ilbey/.claude/hooks/gsd-prompt-guard.js\"",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/home/ilbey/.nvm/versions/node/v24.14.1/bin/node\" \"/home/ilbey/.claude/hooks/gsd-read-guard.js\"",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/home/ilbey/.nvm/versions/node/v24.14.1/bin/node\" \"/home/ilbey/.claude/hooks/gsd-workflow-guard.js\"",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"/home/ilbey/.claude/hooks/gsd-validate-commit.sh\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ]
-  },
+  "model": "claude-opus-5-5",
   "worktree": {
     "baseRef": "fresh"
-  },
-  "statusLine": {
-    "type": "command",
-    "command": "node \"/home/ilbey/.claude/hooks/gsd-statusline.js\""
   },
   "enabledPlugins": {
     "playwright@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
     "clangd-lsp@claude-plugins-official": true,
     "lua-lsp@claude-plugins-official": true,
-    "frontend-design@claude-plugins-official": true,
     "code-simplifier@claude-plugins-official": true,
-    "stripe@claude-plugins-official": true,
     "ponytail@ponytail": true,
-    "claude-md-management@claude-plugins-official": true,
-    "skill-creator@claude-plugins-official": true,
-    "twilio-developer-kit@twilio": true
+    "claude-md-management@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
       "source": {
         "source": "github",
         "repo": "DietrichGebert/ponytail"
-      }
-    },
-    "twilio": {
-      "source": {
-        "source": "git",
-        "url": "https://github.com/twilio/ai.git"
       }
     },
     "impeccable": {
@@ -148,7 +40,7 @@
       }
     }
   },
-  "effortLevel": "high",
+  "effortLevel": "medium",
   "promptSuggestionEnabled": false,
   "askUserQuestionTimeout": "never",
   "tui": "fullscreen",
@@ -159,9 +51,8 @@
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
-  "modelSettings": {
-    "claude-sonnet-5-5": {
-      "effortLevel": "high"
-    }
+  "attribution": {
+    "commit": "",
+    "pr": ""
   }
 }

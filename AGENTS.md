@@ -13,7 +13,7 @@
 - `zsh/.zshrc` -> shell profile.
 - `ghostty/.config/ghostty/config` -> terminal config.
 - `opencode/.config/opencode/` -> OpenCode agent/tooling config.
-- `claude/.claude/` -> Claude Code global instructions (`CLAUDE.md`), harness settings, and account-wide memory. Per-project memory lives in the consuming repo (e.g. `synapsys-cve/.planning/claude-memory/`), not here.
+- `claude/.claude/` -> Claude Code global instructions (`CLAUDE.md`), harness settings (`settings.json`) and user skills. Memory is never synced: it stays machine-local and is gitignored.
 
 ## Command Reference (Repo Root)
 - Run commands from the repo root: `cd /home/ilbey/.dotfiles`.
