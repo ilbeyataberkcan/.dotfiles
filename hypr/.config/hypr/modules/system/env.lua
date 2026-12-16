@@ -12,3 +12,6 @@ hl.env("GBM_BACKEND", "nvidia-drm")
 hl.env("NVD_BACKEND", "direct")
 
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+
+-- Qt6 apps follow the portal colour scheme (prefer-dark, set by bin/scripts/dark-theme.sh).
+hl.env("QT_QPA_PLATFORMTHEME", "xdgdesktopportal")
