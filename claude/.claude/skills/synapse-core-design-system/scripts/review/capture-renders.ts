@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * capture-renders — Stage 6 (review) mechanical capture. SKILL-DESIGN §6 row 7, L16.
+ * capture-renders — Stage 6 (review) mechanical capture (L16).
  *
  * Drives a headless browser (Firefox by default) over the static `review.html`
  * that build-review-surface emitted, and screenshots every `data-capture-id`

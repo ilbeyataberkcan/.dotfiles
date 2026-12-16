@@ -72,8 +72,8 @@ The most identity-defining choice — the condensed display face — was emitted
     bun "$SKILL/scripts/audit/audit-intent-primitives.ts" --scan <package-src> --require font-display,tabular-nums,uppercase,ease-emphasis [--min-files 1] --json
 
 The script reads the required-primitive list from `digest.json` (Stage 1's output) and reports
-applied/required per primitive — the literal "`font-display`: 0 files / every headline" census from
-REPORT-B §3. Under-application is the signal that a *correct* theme never shows up on screen (L3);
+applied/required per primitive — the literal "`font-display`: 0 files / every headline" census (L3).
+Under-application is the signal that a *correct* theme never shows up on screen (L3);
 each under-applied primitive is a drift row whose fix lives in the component, not the host (L10).
 
 ### 4 · Classify every gap on 3 axes — LLM JUDGMENT (the heart of the stage)
@@ -101,7 +101,7 @@ Open the drift report with the evidence that the seed re-themed correctly: the s
 status colors, and mode read from the *emitted* CSS. This is not ceremony — it is the line that stops
 a reader (or the next stage) from "fixing" the brand. Name explicitly that the failure is "the palette
 was copied; the intent was not," and that the gaps below are intent-application and contract-width, not
-brand-correction (REPORT-B §0, L7).
+brand-correction (L7).
 
 ---
 

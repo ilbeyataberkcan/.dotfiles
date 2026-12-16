@@ -69,6 +69,10 @@ operator's to author. Cover, in order:
   brand-fed) versus what is host-specific (the brand seed, host blocks, locale-bound formatting). This
   decision steers every later "which layer does this fix go in" call.
 
+When the engagement also produces video, ask the motion temperament once and record it for both
+mediums (`../references/motion.md`), and name the deliverables (long-form, Shorts, thumbnails).
+Reference designs made in Claude Design are the mockups: pass their export dir as `--reference`.
+
 Use `AskUserQuestion`-style prompts; prefer a few sharp questions over a long form. Where the
 reference design system or mockups already answer a dimension, read it back for confirmation rather
 than re-asking — but the operator confirms; you don't infer it as settled.

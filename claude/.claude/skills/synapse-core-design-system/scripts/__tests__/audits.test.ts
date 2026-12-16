@@ -173,7 +173,7 @@ describe('verify-claim', () => {
 
 describe('append-learning', () => {
   test('dry-run computes the next L-number and formats the entry', () => {
-    const ledger = '/home/ilbey/Projects/nvim/tmmaf/.planning/design-drift-remediation/LEARNINGS.md';
+    const ledger = `${SKILL}/references/learnings.md`;
     const { code, json } = run('learn/append-learning.ts', ['--ledger', ledger, '--title', 'TEST ENTRY (dry-run, never written)', '--bit', 'x', '--encode', 'y', '--dry-run']);
     expect(code).toBe(0);
     expect(json.status).toBe('dry-run');

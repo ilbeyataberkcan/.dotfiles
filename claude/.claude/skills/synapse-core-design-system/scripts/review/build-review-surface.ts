@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * build-review-surface — Stage 6 (review) generator. SKILL-DESIGN §6 row 6, §7.
+ * build-review-surface — Stage 6 (review) generator.
  *
  * Introspects a TARGET design-system package (its registry + theme CSS), expands
  * the two brand-overridable RECIPES (states + screens), renders every specimen

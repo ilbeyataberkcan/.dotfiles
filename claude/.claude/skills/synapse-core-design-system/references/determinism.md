@@ -1,6 +1,6 @@
 # Determinism contract — intent → output, with bounded nudge-knobs
 
-Cited by every sub-skill. This is the operator's locked decision (SKILL-DESIGN §10.4): for a given
+Cited by every sub-skill. This is the operator's locked decision: for a given
 **intent**, the skill provides the same **structure / coverage / guarantees / pipeline / output
 shape** — it is decisive on behavior so that future Synapse-Core builds are fast and repeatable. The
 *creative details* stay operator-directable through a small set of explicit, bounded **nudge-knobs**.

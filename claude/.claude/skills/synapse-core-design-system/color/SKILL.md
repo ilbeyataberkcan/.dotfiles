@@ -42,8 +42,9 @@ raw theme CSS into context.
 Run these in order. Each deterministic sub-step names the exact command; the LLM sub-steps are the
 few places judgment enters (and they map 1:1 to the nudge-knobs below).
 
-**1 — Convert each brand hex to OKLCH** *(SCRIPT)*. Ground every brand color in the package's own
-color space before reasoning about ramps:
+**1 — Convert each brand hex to OKLCH** *(SCRIPT)*. Brand values come from the
+`synapsys-brand-guidelines` skill (mapping in `../references/brand.md`). Ground every brand color in
+the package's own color space before reasoning about ramps:
 
     bun "$SKILL/scripts/color/oklch.ts" "<brandHex>" --json
 
@@ -62,7 +63,8 @@ names*; the structure is fixed. The seed has 13 slot-groups — `primary`, `acce
 tertiary?}`, `status?`, `fonts?{sans,mono,display}`, `borderRadius?`, `shadows?`, `motion?{easing,
 duration}`, `spacing?`, `typography?{scale,weights,tracking}`, `defaultMode?`. The brand expresses its
 geometry / elevation / motion / rhythm / type through the non-color slots (the 0.6.0 front-doors);
-fill the ones the brand has an opinion on. Name slots for what they *are* in a design system
+fill the ones the brand has an opinion on. The `motion` slot takes the shared UI/video roles in
+`../references/motion.md`, so app and video motion stay one language. Name slots for what they *are* in a design system
 (`accent`, `surface`, `signal`), never for the consuming domain — domain words leak the host into the
 package and block reuse (Rule 2). Then scaffold the typed literal rather than hand-typing it:
 

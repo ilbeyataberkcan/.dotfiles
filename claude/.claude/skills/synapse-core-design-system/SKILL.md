@@ -1,18 +1,14 @@
 ---
 name: synapse-core-design-system
 description: >-
-  Realize a provided design system, UI kit, or mockups in code by digesting their full DESIGN INTENT
-  (geometry, elevation, motion, rhythm, type, motif, voice — not just the palette) into a Synapse-Core
-  (@synapsys-integrated) package + host through recomposition, not rewrite. Use this skill whenever a
-  design system / UI kit / mockup must be faithfully built or audited in code, whenever implemented UI
-  has drifted from a reference design, or whenever a "themed" package only got the colors right and the
-  geometry, elevation, motion, rhythm, and type never arrived — even if the user does not say
-  "design system." Confirms fidelity through an interactive HTML review surface judged by the impeccable
-  skill plus the operator, never by a sub-agent screenshot verdict.
+  Synapsys Integrated's design system across mediums: realize a design system, UI kit, or Claude Design
+  mockups in Synapse-Core (@synapsys-integrated) code with full intent (geometry, elevation, motion,
+  type, not just palette), audit UI drift, and apply brand, motion, and YouTube video/thumbnail rules.
+  Use for design-system builds or audits, "only the colors got themed", and any Synapsys video graphics.
 allowed-tools: [Read, Write, Edit, Glob, Grep, Bash, Agent, Skill, TodoWrite, AskUserQuestion]
 metadata:
-  argument-hint: "[digest|realize|review|audit|host|learn] [--brand <dir>] [--check]"
-  version: 0.1.0
+  argument-hint: "[digest|realize|review|audit|host|learn|video] [--brand <dir>] [--check]"
+  version: 0.2.0
   user-invocable: true
 ---
 
@@ -35,6 +31,24 @@ failure.
 
 `$SKILL` is the skill root. Every script below runs as `bun "$SKILL/scripts/<ns>/<script>.ts" <args>`.
 
+## Scope: one design system, several mediums
+
+The design system is brand + semantic roles + per-medium bindings — not only UI spacing. Load only the
+reference the task needs:
+
+| Task | Read |
+|---|---|
+| Brand values (palette, Gantari, tone), token tiers, brand-vs-hard-rule conflicts | `$SKILL/references/brand.md` (it points to the `synapsys-brand-guidelines` skill — the value source; never copy its values into package defaults) |
+| Any animation, UI or video — duration/easing roles, frames per fps, reduced motion | `$SKILL/references/motion.md` |
+| YouTube long-form, Shorts, thumbnails, lower thirds, captions, stings, end screens, Rec.709, flashing | `$SKILL/references/video-youtube.md` |
+| Web / app code (the pipeline below) | the stage sub-skills |
+| Contrast of any fg/bg pair (captions, thumbnails, UI) | `bun "$SKILL/scripts/color/contrast.ts" <fg> <bg> [--min 4.5] --json` |
+
+Reference designs usually arrive as **Claude Design** exports (screens/HTML): treat them as the mockups
+Stage 0 locates and Stage 1 digests. Mode `video` skips the code pipeline: load `brand.md` +
+`motion.md` + `video-youtube.md`, bind the roles to the deliverable (px at 1080p, frames at the chosen
+fps), build templates, and close with the file's checklists — the operator signs off, as for UI.
+
 ## How the sub-skills load (the confirmed JIT pattern — keep it)
 
 The eight capabilities (`intake`, `digest`, `diagnose`, `color`, `recompose`, `review`, `audit`, `host`)
@@ -51,10 +65,11 @@ judgment enters), and the exact scripts to execute. Do not hand-compute what a s
 
 ## Mode dispatch
 
-The operator invokes a mode (`argument-hint`: `[digest|realize|review|audit|host|learn]`). A mode is an
+The operator invokes a mode (`argument-hint`: `[digest|realize|review|audit|host|learn|video]`). A mode is an
 **entry point into the same ordered pipeline**, not a different pipeline — earlier gates still hold, so
 entering mid-pipeline means confirming the prior gates are green (or running the stages that produce
-them) before proceeding.
+them) before proceeding. `video` is the exception: it uses the shared brand/motion roles, not the code
+stages.
 
 | Mode | Intent | Enters at | Runs through |
 |---|---|---|---|
@@ -64,6 +79,7 @@ them) before proceeding.
 | `audit` | Run the convention net on a built tree | Stage 7 | Stage 7 |
 | `host` | Adopt approved packages into a host app | Stage 8 | Stage 8 (re-runs Stage 6 surface on host) |
 | `learn` | Close out: capture what generalized | Stage 9 | Stage 9 |
+| `video` | Video / Shorts / thumbnail graphics | — | the video references + checklists (no code stages) |
 
 When a mode enters mid-pipeline, state which upstream gates you are assuming green and verify them
 rather than trusting they happened. Skipping a gate is the failure this skill exists to prevent.
@@ -130,7 +146,8 @@ signal to stop and raise it with the operator.
 
 Read `$SKILL/references/hard-rules.md` before any build stage (4–8) — it gives the *why* and names the
 script that enforces each rule. The completeness rule (no deferred holes — "we'll wire it later" is the
-exact bug it prevents) lives in `$SKILL/references/completeness-contract.md`, cited by Stages 4–6.
+exact bug it prevents) lives in `$SKILL/references/completeness-contract.md`, cited by Stages 4–6. The L1–L17 lessons cited
+throughout are in `$SKILL/references/learnings.md`.
 
 ## The determinism contract
 

@@ -33,7 +33,7 @@ async function main() {
   const src = flagStr(flags, 'scan') ?? _[0];
   const asJson = flags.text !== true;
   // Required primitives are a NUDGE-KNOB: the digest declares which identity
-  // primitives this brand promised (REPORT-B §3 / digest.json). Default to the
+  // primitives this brand promised (digest.json, L3). Default to the
   // four the engagement named so the audit is useful out of the box.
   const required = flagList(flags, 'require');
   const reqList = required.length ? required : ['font-display', 'tabular-nums', 'uppercase', 'ease-emphasis'];
