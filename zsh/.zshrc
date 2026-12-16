@@ -108,7 +108,7 @@ alias vim="nvim"
 
 alias reload="source ~/.zshrc"
 
-alias run-resona-dev="SDL_VIDEODRIVER=x11 /Mergen/UnrealEngine/Engine/Binaries/Linux/UnrealEditor \"/home/ilbey/Projects/unreal/Project-Resona/ProjectResona.uproject\""
+alias run-resona-dev="SDL_VIDEODRIVER=x11 SDL_VIDEO_X11_NET_WM_PING=0 /Mergen/UnrealEngine-5.9/Engine/Binaries/Linux/UnrealEditor \"/home/ilbey/Projects/unreal/Project-Resona/ProjectResona.uproject\""
 
 alias esp-init-env="export PATH='$PATH:$HOME/esp/xtensa-esp323-elf/bin'"
 export PATH="$HOME/.local/bin:$PATH"
@@ -212,3 +212,10 @@ initiate-android-camera() {
     echo "Starting stream: Source -> $video_source | Sink -> $v4l2_sink"
     scrcpy --video-source="$video_source" --camera-size=1920x1080 --v4l2-sink="$v4l2_sink" --no-video-playback --no-audio
 }
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/ilbey/.local/bin:$PATH"
+
+# Flutter/Android toolchain (remove: ~/.local/share/flutter-toolchain/uninstall.sh)
+[ -f "$HOME/.local/share/flutter-toolchain/env.sh" ] && source "$HOME/.local/share/flutter-toolchain/env.sh"
