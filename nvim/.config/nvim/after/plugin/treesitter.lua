@@ -23,6 +23,8 @@ local languages = {
     "tsx",
     "jsdoc",
     "json",
+    -- Flutter
+    "dart",
     -- Markdown
     "markdown",
     "markdown_inline",
