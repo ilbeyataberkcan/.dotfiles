@@ -42,7 +42,8 @@
         ]
     },
     "tray": {
-        "spacing": 8
+        "spacing": 8,
+        "show-passive-items": true
     },
     "custom/pia-status": {
         "format": "{}",

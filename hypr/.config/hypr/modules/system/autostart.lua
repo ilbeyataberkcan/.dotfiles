@@ -8,10 +8,9 @@ hl.on("hyprland.start", function()
 
     hl.exec_cmd("$HOME/scripts/waybar/launch.sh")
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    hl.exec_cmd("qs -c dashboard")     -- dashboard (SUPER + F11) and notification daemon (~/.config/quickshell/dashboard)
+    hl.exec_cmd("qs -c launcher")      -- app launcher (~/.config/quickshell/launcher), toggled by SUPER + R
     hl.exec_cmd(apps.terminal)
     hl.exec_cmd("bitwarden-desktop")
-
-    -- Clipboard history
-    hl.exec_cmd("wl-paste --type text --watch cliphist store")  -- text only
-    hl.exec_cmd("wl-paste --type image --watch cliphist store") -- images only
+    hl.exec_cmd("$HOME/.local/bin/openwhispr")
 end)

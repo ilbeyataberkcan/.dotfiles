@@ -126,6 +126,10 @@ install_packages() {
         zsh-completions
         ghostty
         waybar
+        quickshell
+        inter-font
+        cliphist
+        spotify-launcher
         wireplumber
         pipewire
         pipewire-pulse
@@ -187,18 +191,18 @@ stow_dotfiles() {
         bin
         hypr
         waybar
+        quickshell
         pipewire
         wireplumber
-        gsd
-        gsd-workspaces
         opencode
         claude
         systemd
         carla
+        gtk
+        environment
     )
 
-    prepare_managed_path "gsd" ".gsd"
-    prepare_managed_path "gsd-workspaces" "gsd-workspaces"
+    mkdir -p "${HOME}/.config/gtk-4.0" "${HOME}/.config/environment.d"
 
     if [ -d "claude" ] && [ -x "bin/scripts/claude/stow-prep.sh" ]; then
         info "Running claude stow-prep..."
@@ -239,6 +243,15 @@ post_installation_tasks() {
     else
         success "Default shell is already Zsh."
     fi
+
+    info "Enabling clipboard history..."
+    systemctl --user daemon-reload
+    systemctl --user enable --now cliphist.service
+    success "Clipboard history enabled."
+
+    info "Applying dark colour scheme..."
+    sh "${REPO_ROOT}/bin/scripts/dark-theme.sh"
+    success "Dark colour scheme applied."
 }
 
 main() {

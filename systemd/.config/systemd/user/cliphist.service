@@ -1,0 +1,15 @@
+[Unit]
+Description=Clipboard history (cliphist)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+# While the flag file exists (paused in the dashboard's clipboard tile) nothing is stored. Stopping the unit instead
+# would not work: wl-paste stores the current selection again when it starts, so a password copied meanwhile is saved.
+ExecStart=/usr/bin/wl-paste --watch /usr/bin/sh -c '[ -e "%t/cliphist-paused" ] || exec cliphist store'
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

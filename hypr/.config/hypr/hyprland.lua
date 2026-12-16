@@ -17,6 +17,9 @@ require("modules.binds.workspaces")
 require("modules.binds.media")
 
 require("modules.rules.windows")
+require("modules.rules.unreal-layer")
 require("modules.rules.smart-gaps")
+require("modules.rules.layers")
 
 require("modules.system.autostart")
+pcall(require, "/home/ilbey/.config/hypr/openwhispr-binds.lua")
