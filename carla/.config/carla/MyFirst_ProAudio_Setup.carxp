@@ -2301,7 +2301,7 @@
   </Connection>
   <Connection>
    <Source>LSP Limiter Mono:Output</Source>
-   <Target>Microphone FX:playback_MONO</Target>
+   <Target>Microphone FX Input:input_MONO</Target>
   </Connection>
   <Connection>
    <Source>LSP Send Stereo:Output L</Source>
