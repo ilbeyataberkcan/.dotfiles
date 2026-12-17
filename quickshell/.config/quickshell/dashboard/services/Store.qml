@@ -11,6 +11,8 @@ Singleton {
     property alias lastSink: data.lastSink
     property alias lastTrack: data.lastTrack
     property alias clipTimes: data.clipTimes
+    property alias phoneCamera: data.phoneCamera
+    property alias phoneCameras: data.phoneCameras
 
     FileView {
         id: file
@@ -26,6 +28,9 @@ Singleton {
             property string lastSink       // last hardware output that was the default
             property var lastTrack: null   // { title, artist, art, url }
             property var clipTimes: ({})   // cliphist id -> when it was copied (cliphist keeps no times)
+            // scrcpy camera settings (PhoneCam.qml); id "" is the phone's first camera, fps 0 its default (30)
+            property var phoneCamera: ({ id: "", size: "1920x1080", fps: 0, zoom: 1, rotation: 0, mirror: false, torch: false, bitrate: 8 })
+            property var phoneCameras: []  // what the phone last reported, so the settings show before it answers
         }
     }
 }

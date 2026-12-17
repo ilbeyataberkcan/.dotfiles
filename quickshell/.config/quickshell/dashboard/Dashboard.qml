@@ -13,6 +13,7 @@ Item {
         "health": "HealthTile.qml",
         "battery": "Battery.qml", // only shows on laptops
         "workspaces": "Workspaces.qml",
+        "camera": "CameraTile.qml",
         "vault": "VaultTile.qml",
         "power": "Power.qml",
         "system.cpu": "Cpu.qml",
@@ -70,6 +71,7 @@ Item {
                 Row {
                     anchors.right: parent.right
                     spacing: Theme.tileGap
+                    Socket { secondary: true; height: 72; file: root.sockets["camera"] }
                     Socket { secondary: true; height: 72; file: root.sockets["vault"] }
                     Socket { secondary: true; height: 72; file: root.sockets["power"] }
                 }

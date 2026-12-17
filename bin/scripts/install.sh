@@ -130,6 +130,10 @@ install_packages() {
         inter-font
         cliphist
         spotify-launcher
+        scrcpy
+        android-tools
+        v4l2loopback-dkms
+        linux-headers
         wireplumber
         pipewire
         pipewire-pulse
@@ -248,6 +252,10 @@ post_installation_tasks() {
     systemctl --user daemon-reload
     systemctl --user enable --now cliphist.service
     success "Clipboard history enabled."
+
+    info "Setting up the phone camera (v4l2loopback)..."
+    sh "${REPO_ROOT}/bin/scripts/phone-camera-setup.sh"
+    success "Phone camera set up."
 
     info "Applying dark colour scheme..."
     sh "${REPO_ROOT}/bin/scripts/dark-theme.sh"
