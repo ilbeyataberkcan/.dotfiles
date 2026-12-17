@@ -16,6 +16,10 @@ Singleton {
     property bool writing: false      // a scrcpy has the loopback open: frames are flowing
     property var openers: []          // apps other than scrcpy with a camera device open
     property bool busy: false         // a start, stop or restart is running
+    property string progress          // the start's latest step ("Unlock the phone and tap Allow…")
+    property var phones: []           // serials of plugged-in phones with USB debugging on
+    readonly property bool plugged: phones.length > 0
+    onPluggedChanged: error = ""      // a new plug-in deserves a fresh try
     property bool listing: false
     property string error
     property real since: 0            // when we started the unit (epoch s), to find its last error
@@ -49,6 +53,7 @@ Singleton {
     function stop() { expected = false; run(["stop"]) }
     function run(args) {
         busy = true
+        progress = ""
         if (args[0] !== "stop") { since = Math.floor(Date.now() / 1000); expected = true }
         act.command = [script, ...args]
         act.running = true
@@ -66,10 +71,10 @@ Singleton {
 
     Process {
         id: act
-        stdout: StdioCollector { id: actOut }
+        stdout: SplitParser { onRead: line => { if (line.trim()) cam.progress = line.trim() } }
         onExited: code => {
             cam.busy = false
-            if (code !== 0 && act.command[1] !== "stop") { cam.expected = false; cam.error = actOut.text.trim().split("\n").pop() || "Couldn't start scrcpy" }
+            if (code !== 0 && act.command[1] !== "stop") { cam.expected = false; cam.error = cam.progress || "Couldn't start scrcpy" }
             else if (act.command[1] !== "stop") cam.list() // learn this phone's cameras while it is plugged in
             probe.running = true
         }
@@ -98,14 +103,15 @@ Singleton {
         command: [cam.script, "status"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const f = { state: "inactive", device: "" }, opens = []
+                const f = { state: "inactive", device: "" }, opens = [], usb = []
                 for (const line of text.split("\n")) {
                     const i = line.indexOf("=")
                     if (i < 0) continue
                     const k = line.slice(0, i), v = line.slice(i + 1)
-                    if (k === "open") opens.push(v.split(" ")); else f[k] = v
+                    if (k === "open") opens.push(v.split(" ")); else if (k === "usb") usb.push(v); else f[k] = v
                 }
                 cam.unit = f.state || "inactive"
+                if (usb.join() !== cam.phones.join()) cam.phones = usb
                 cam.device = f.device
                 cam.writing = !!f.device && opens.some(([dev, comm]) => dev === f.device && comm === "scrcpy")
                 cam.openers = opens.filter(([dev, comm]) => comm !== "scrcpy").map(([dev, comm]) => comm)

@@ -12,7 +12,8 @@ Item {
     implicitWidth: row.implicitWidth + 28
     readonly property bool starting: PhoneCam.busy || (PhoneCam.running && !PhoneCam.live)
     readonly property string phone: PhoneCam.live ? "Phone live · " + PhoneCam.describe(PhoneCam.settings)
-        : starting ? "Phone starting…" : "Phone off"
+        : PhoneCam.busy && PhoneCam.progress ? PhoneCam.progress
+        : starting ? "Phone starting…" : PhoneCam.plugged ? "Phone ready · click to start" : "Phone not plugged in"
 
     // One setting as a row of options: [{ text, value }]. Hidden when there is nothing to choose.
     component Choice: Column {
@@ -57,7 +58,7 @@ Item {
             implicitWidth: 44; implicitHeight: 44; pad: 0
             iconName: "camera"; iconSize: 18
             Accessible.name: "Phone camera"
-            tip: (PhoneCam.error ? PhoneCam.error + "\n" : "") + (PhoneCam.running || PhoneCam.live ? "Phone camera settings" : "Start the phone camera")
+            tip: (PhoneCam.busy && PhoneCam.progress ? PhoneCam.progress + "\n" : PhoneCam.error ? PhoneCam.error + "\n" : "") + (PhoneCam.running || PhoneCam.live ? "Phone camera settings" : "Start the phone camera")
                 + (PhoneCam.cameraUsers.length ? "\nCamera used by " + PhoneCam.cameraUsers.join(", ") : "")
             onClicked: PhoneCam.running || PhoneCam.live ? Pop.toggle(m, manage, { alignRight: true }) : PhoneCam.start()
             Rectangle { // in use by an app
@@ -79,8 +80,9 @@ Item {
             Mono {
                 width: parent.width
                 size: Theme.micro
-                text: PhoneCam.error || (PhoneCam.cameraUsers.length ? "Used by " + PhoneCam.cameraUsers.join(", ") : m.phone)
-                color: PhoneCam.error || PhoneCam.cameraUsers.length ? Theme.warning : Theme.textSecondary
+                // While starting, the step it waits on (tapping Allow on the phone) matters more than anything else.
+                text: PhoneCam.busy ? m.phone : PhoneCam.error.split(". ")[0] || (PhoneCam.cameraUsers.length ? "Used by " + PhoneCam.cameraUsers.join(", ") : m.phone)
+                color: PhoneCam.busy && PhoneCam.progress ? Theme.text : PhoneCam.error || PhoneCam.cameraUsers.length ? Theme.warning : Theme.textSecondary
             }
         }
 
