@@ -13,7 +13,7 @@ Item {
     readonly property bool starting: PhoneCam.busy || (PhoneCam.running && !PhoneCam.live)
     readonly property string phone: PhoneCam.live ? "Phone live · " + PhoneCam.describe(PhoneCam.settings)
         : PhoneCam.busy && PhoneCam.progress ? PhoneCam.progress
-        : starting ? "Phone starting…" : PhoneCam.plugged ? "Phone ready · click to start" : "Phone not plugged in"
+        : starting ? "Phone starting…" : PhoneCam.plugged ? "Phone ready · click to start" : PhoneCam.noDebug ? "USB debugging is off" : "Phone not plugged in"
 
     // One setting as a row of options: [{ text, value }]. Hidden when there is nothing to choose.
     component Choice: Column {

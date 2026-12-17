@@ -19,6 +19,7 @@ Singleton {
     property string progress          // the start's latest step ("Unlock the phone and tap Allow…")
     property var phones: []           // serials of plugged-in phones with USB debugging on
     readonly property bool plugged: phones.length > 0
+    property bool noDebug: false      // a phone is plugged in with USB debugging off
     onPluggedChanged: error = ""      // a new plug-in deserves a fresh try
     property bool listing: false
     property string error
@@ -108,10 +109,11 @@ Singleton {
                     const i = line.indexOf("=")
                     if (i < 0) continue
                     const k = line.slice(0, i), v = line.slice(i + 1)
-                    if (k === "open") opens.push(v.split(" ")); else if (k === "usb") usb.push(v); else f[k] = v
+                    if (k === "open") opens.push(v.split(" ")); else if (k === "usb") usb.push(v); else if (k === "nodebug") f.nodebug = true; else f[k] = v
                 }
                 cam.unit = f.state || "inactive"
                 if (usb.join() !== cam.phones.join()) cam.phones = usb
+                cam.noDebug = !!f.nodebug
                 cam.device = f.device
                 cam.writing = !!f.device && opens.some(([dev, comm]) => dev === f.device && comm === "scrcpy")
                 cam.openers = opens.filter(([dev, comm]) => comm !== "scrcpy").map(([dev, comm]) => comm)

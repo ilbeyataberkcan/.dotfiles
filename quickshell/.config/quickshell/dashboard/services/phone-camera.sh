@@ -22,10 +22,21 @@ usb_phones() {
     done
 }
 
+# Serials of plugged-in phones without USB debugging: a media-transfer interface (06/01/01, MTP or PTP) and no adb one.
+usb_no_debug() {
+    adb=$(usb_phones)
+    for i in /sys/bus/usb/devices/*:*; do
+        [ "$(cat "$i/bInterfaceClass" "$i/bInterfaceSubClass" "$i/bInterfaceProtocol" 2>/dev/null | tr -d '\n')" = 060101 ] || continue
+        serial=$(cat "${i%:*}/serial" 2>/dev/null)
+        case " $adb " in *" $serial "*) ;; *) echo "$serial" ;; esac
+    done
+}
+
 case "${1:-}" in
 status)
     echo "state=$(systemctl --user is-active "$unit" 2>/dev/null)"
     for serial in $(usb_phones); do echo "usb=$serial"; done
+    for serial in $(usb_no_debug); do echo "nodebug=$serial"; done
     echo "device=$(loopback)"
     find /proc/[0-9]*/fd -lname '/dev/video*' -printf '%h %l\n' 2>/dev/null | sort -u | while read -r fd dev; do
         pid=${fd#/proc/}; pid=${pid%/fd}
@@ -71,7 +82,8 @@ start | restart)
     *"more than one"*) echo "More than one phone is connected"; exit 1 ;;
     *"no permissions"*) echo "No permission for the phone's USB device (udev)"; exit 1 ;;
     *) [ -n "$(usb_phones)" ] && echo "The phone isn't answering adb: unplug it and plug it back in" \
-        || echo "No phone found: plug it in with USB debugging on"; exit 1 ;;
+        || { [ -n "$(usb_no_debug)" ] && echo "USB debugging is off on the phone. Greyed out? Turn off Auto Blocker (Samsung: Security and privacy), then turn on USB debugging in Developer options" \
+        || echo "No phone found: plug it in with USB debugging on"; }; exit 1 ;;
     esac
     echo "Starting the camera…"
     systemctl --user reset-failed "$unit" 2>/dev/null
