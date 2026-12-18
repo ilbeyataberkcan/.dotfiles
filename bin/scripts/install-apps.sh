@@ -177,7 +177,6 @@ install_aur_packages() {
     local package
     local packages=(
         noise-suppression-for-voice-git
-        piavpn-bin
         zen-browser-bin
     )
 

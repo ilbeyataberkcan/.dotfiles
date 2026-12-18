@@ -107,13 +107,9 @@ window#waybar.datetime-quick #group-datetime-card {
 #pulseaudio,
 #clock,
 #tray,
-#custom-pia-status,
 #custom-git-context,
 #custom-bitwarden-open,
 #custom-bitwarden-lock,
-#custom-pia-connect,
-#custom-pia-region,
-#custom-pia-disconnect,
 #custom-power-menu {
     margin: 4px;
     padding: 8px 11px;
@@ -154,9 +150,6 @@ window#waybar.datetime-quick #group-datetime-card {
 
 #custom-bitwarden-open,
 #custom-bitwarden-lock,
-#custom-pia-connect,
-#custom-pia-region,
-#custom-pia-disconnect,
 #custom-power-menu {
     min-width: 132px;
     min-height: 44px;
@@ -164,7 +157,6 @@ window#waybar.datetime-quick #group-datetime-card {
     color: @fg;
 }
 
-#custom-pia-status,
 #custom-git-context {
     min-width: 220px;
     min-height: 34px;
@@ -172,10 +164,6 @@ window#waybar.datetime-quick #group-datetime-card {
 
 #custom-git-context {
     color: @accent_a;
-}
-
-#custom-pia-status {
-    color: @accent_b;
 }
 
 #tray {
@@ -193,9 +181,6 @@ window#waybar.system-resources #clock {
 
 #custom-bitwarden-open:hover,
 #custom-bitwarden-lock:hover,
-#custom-pia-connect:hover,
-#custom-pia-region:hover,
-#custom-pia-disconnect:hover,
 #custom-power-menu:hover {
     background: rgba(58, 73, 94, 0.99);
 }
@@ -214,9 +199,6 @@ window#waybar.system-resources #clock {
 
 #custom-bitwarden-open,
 #custom-bitwarden-lock,
-#custom-pia-connect,
-#custom-pia-region,
-#custom-pia-disconnect,
 #custom-power-menu,
 #custom-cpu-graph,
 #custom-temp-graph,

@@ -13,14 +13,12 @@
         "orientation": "vertical",
         "modules": [
             "group/tray-row-1",
-            "group/tray-row-2",
-            "group/tray-row-3"
+            "group/tray-row-2"
         ]
     },
     "group/tray-row-1": {
         "orientation": "horizontal",
         "modules": [
-            "custom/pia-status",
             "custom/git-context",
             "tray"
         ]
@@ -30,27 +28,12 @@
         "modules": [
             "custom/bitwarden-open",
             "custom/bitwarden-lock",
-            "custom/pia-connect"
-        ]
-    },
-    "group/tray-row-3": {
-        "orientation": "horizontal",
-        "modules": [
-            "custom/pia-region",
-            "custom/pia-disconnect",
             "custom/power-menu"
         ]
     },
     "tray": {
         "spacing": 8,
         "show-passive-items": true
-    },
-    "custom/pia-status": {
-        "format": "{}",
-        "exec": "$HOME/scripts/waybar/pia-status.sh",
-        "interval": 2,
-        "escape": false,
-        "tooltip": true
     },
     "custom/git-context": {
         "format": "{}",
@@ -70,24 +53,6 @@
         "tooltip": true,
         "tooltip-format": "Lock Bitwarden vault",
         "on-click": "$HOME/scripts/waybar/bitwarden-lock.sh"
-    },
-    "custom/pia-connect": {
-        "format": "󰖂  Connect",
-        "tooltip": true,
-        "tooltip-format": "PIA connect",
-        "on-click": "$HOME/scripts/waybar/pia-connect.sh"
-    },
-    "custom/pia-region": {
-        "format": "󰍹  Region",
-        "tooltip": true,
-        "tooltip-format": "PIA choose region",
-        "on-click": "$HOME/scripts/waybar/pia-region-menu.sh"
-    },
-    "custom/pia-disconnect": {
-        "format": "󰅛  Disconnect",
-        "tooltip": true,
-        "tooltip-format": "PIA disconnect",
-        "on-click": "$HOME/scripts/waybar/pia-disconnect.sh"
     },
     "custom/power-menu": {
         "format": "⏻  Power",
