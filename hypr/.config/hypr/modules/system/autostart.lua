@@ -12,5 +12,5 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("qs -c launcher")      -- app launcher (~/.config/quickshell/launcher), toggled by SUPER + R
     hl.exec_cmd(apps.terminal)
     hl.exec_cmd("bitwarden-desktop")
-    hl.exec_cmd("$HOME/.local/bin/openwhispr")
+    hl.exec_cmd("$HOME/.local/share/wispr-flow/WisprFlow.AppImage --opened-at-login") -- Hyprland ignores XDG autostart, so Wispr's "Start on Boot" never fires
 end)
