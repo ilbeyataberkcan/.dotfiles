@@ -9,9 +9,10 @@ import Quickshell.Services.Pipewire
 
 ColumnLayout {
     id: m
-    property bool input: false
+    property string tab: "out"
+    readonly property bool input: tab === "in"
     spacing: 10
-    TabHeader { Layout.fillWidth: true; title: "Devices"; model: [{ key: "out", label: "Output" }, { key: "in", label: "Input" }]; current: m.input ? "in" : "out"; onPicked: k => m.input = k === "in" }
+    TabHeader { Layout.fillWidth: true; title: "Devices"; model: [{ key: "out", label: "Output" }, { key: "sinks", label: "Sinks" }, { key: "in", label: "Input" }]; current: m.tab; onPicked: k => m.tab = k }
     Scroller {
         id: list
         Layout.fillWidth: true
@@ -19,7 +20,7 @@ ColumnLayout {
         Layout.rightMargin: -10
         spacing: 4
         Repeater {
-            model: ScriptModel { values: m.input ? Audio.sources : Audio.sinks }
+            model: ScriptModel { values: m.input ? Audio.sources : Audio.sinks.filter(n => Audio.isVirtual(n) === (m.tab === "sinks")) }
             Column {
                 id: d
                 required property PwNode modelData
@@ -48,7 +49,7 @@ ColumnLayout {
                     }
                     Txt { text: d.label; weight: Font.Medium; color: d.muted ? Theme.textSecondary : Theme.text; Layout.maximumWidth: 300 }
                     Txt { text: Audio.port(d.modelData); size: 12; color: Theme.textSecondary; Layout.maximumWidth: 160 }
-                    Chip { visible: d.isVirtual; text: "VIRTUAL" }
+                    Chip { visible: d.isVirtual && m.tab !== "sinks"; text: "VIRTUAL" } // every row on Sinks is virtual
                     Chip { visible: d.isDefault; text: "DEFAULT"; accent: true }
                     Item { Layout.fillWidth: true }
                     Mono { Layout.preferredWidth: 34; horizontalAlignment: Text.AlignRight; text: Math.round(d.vol * 100) + "%" }
