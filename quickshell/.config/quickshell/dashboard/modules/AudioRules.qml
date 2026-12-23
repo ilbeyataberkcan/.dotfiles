@@ -76,18 +76,22 @@ ColumnLayout {
             }
         }
         Repeater {
-            // An app's narrower rules sit under its own.
+            // An app's narrower rules sit under its own, indented when it has one.
             model: Store.audioRules.slice().sort((a, b) => a.app.localeCompare(b.app) || a.input - b.input || (a.part ?? "").localeCompare(b.part ?? ""))
             RowLayout {
                 id: r
                 required property var modelData
+                readonly property bool nested: !!modelData.part && Store.audioRules.some(o => !o.part && o.app === modelData.app && o.input === modelData.input)
                 readonly property string label: [modelData.app, modelData.part].filter(s => s).join(" · ")
                 width: parent.width - 10
                 spacing: 10
-                AppIcon { Layout.leftMargin: r.modelData.part ? 34 : 0; name: r.modelData.app; size: r.modelData.part ? 18 : 24; source: m.iconOf(r.modelData) }
-                Txt { text: r.label; weight: r.modelData.part ? Font.Normal : Font.Medium; Layout.fillWidth: true; Layout.maximumWidth: implicitWidth }
-                Chip { text: r.modelData.input ? "INPUT" : "OUTPUT" }
-                Item { Layout.fillWidth: true }
+                AppIcon { Layout.leftMargin: r.nested ? 34 : 0; name: r.modelData.app; size: r.nested ? 18 : 24; source: m.iconOf(r.modelData) }
+                Row { // the label gives way only when the row is really full
+                    Layout.fillWidth: true
+                    spacing: 10
+                    Txt { text: r.label; weight: r.nested ? Font.Normal : Font.Medium; width: Math.min(Math.ceil(implicitWidth), parent.width - dir.width - 10); anchors.verticalCenter: parent.verticalCenter }
+                    Chip { id: dir; text: r.modelData.input ? "INPUT" : "OUTPUT"; anchors.verticalCenter: parent.verticalCenter }
+                }
                 Gather { rule: r.modelData }
                 Btn {
                     id: dest
