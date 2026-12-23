@@ -9,11 +9,14 @@ import Quickshell.Services.Pipewire
 
 ColumnLayout {
     id: m
-    property bool input: false
+    property string tab: "out"
+    readonly property bool input: tab === "in"
     readonly property var streams: input ? Audio.recording : Audio.playing
     spacing: 10
-    TabHeader { Layout.fillWidth: true; title: "App audio"; model: [{ key: "out", label: "Playing" }, { key: "in", label: "Recording" }]; current: m.input ? "in" : "out"; onPicked: k => m.input = k === "in" }
+    TabHeader { Layout.fillWidth: true; title: "App audio"; model: [{ key: "out", label: "Playing" }, { key: "in", label: "Recording" }, { key: "rules", label: "Rules" }]; current: m.tab; onPicked: k => m.tab = k }
+    AudioRules { visible: m.tab === "rules"; Layout.fillWidth: true; Layout.fillHeight: true }
     Item {
+        visible: m.tab !== "rules"
         Layout.fillWidth: true
         Layout.fillHeight: true
         Column {
@@ -83,7 +86,7 @@ ColumnLayout {
                             checks: true
                             entries: (m.input ? Audio.sources : Audio.sinks).map(d => ({
                                 text: [Audio.name(d), Audio.port(d)].filter(s => s).join(" · "), checked: d === a.device, chip: Audio.isVirtual(d) ? "VIRTUAL" : "",
-                                run: () => Audio.route(a.modelData, d) }))
+                                run: () => Audio.routeApp(a.modelData, d) }))
                         }
                     }
                 }

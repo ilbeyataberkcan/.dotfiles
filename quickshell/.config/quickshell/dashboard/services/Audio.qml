@@ -39,8 +39,42 @@ Singleton {
     // Does anything but a level meter take this virtual device's sound?
     function goesNowhere(n) { return isVirtual(n) && !Pipewire.linkGroups.values.some(g => g.source === n && g.target?.name !== "quickshell") }
 
-    // Same as pavucontrol: WirePlumber moves the stream to its target.object and remembers it.
-    function route(stream, device) { if (device) Quickshell.execDetached(["pw-metadata", String(stream.id), "target.object", device.name]) }
+    // Same as pavucontrol: WirePlumber moves the stream to its target.object and remembers it per app. The target must
+    // be the device's object.serial as Spa:Id: WirePlumber links a name too, but only stores a serial for the next start.
+    function route(stream, device) { if (device) Quickshell.execDetached(["pw-metadata", String(stream.id), "target.object", String(device.properties["object.serial"]), "Spa:Id"]) }
+
+    // Routing rules (Store.audioRules: { app, input, target }) keep every app on its own device whatever the default is.
+    // `app` is an application name or binary, any case. Outputs with no rule and no device of their own go to
+    // Store.fallbackSink ("" = follow the default output).
+    function ids(n) { return [n.properties["application.name"], n.properties["application.process.binary"]].filter(s => s).map(s => s.toLowerCase()) }
+    function ruleFor(n) { const k = ids(n); return Store.audioRules.find(r => r.input === !n.isSink && k.includes(r.app.toLowerCase())) ?? null }
+    function wanted(n) {
+        if (!n.ready || !streams.includes(n)) return "" // loopbacks and filters are plumbing: routing Master Mix's loopback into a sink would loop
+        const r = ruleFor(n), p = n.properties
+        return r ? r.target : n.isSink && !p["target.object"] && !p["node.target"] ? Store.fallbackSink : ""
+    }
+    function byName(name) { return all.find(d => !d.isStream && d.name === name) ?? null }
+    function setRule(app, input, target) {
+        const k = app.trim().toLowerCase()
+        if (k) Store.audioRules = Store.audioRules.filter(r => r.input !== input || r.app.toLowerCase() !== k).concat([{ app: app.trim(), input, target }])
+    }
+    function removeRule(rule) { Store.audioRules = Store.audioRules.filter(r => r !== rule) }
+    // Picking a device for an app is remembered as its rule, so the next start goes there too.
+    function routeApp(stream, device) {
+        const app = stream.properties["application.name"] || stream.properties["application.process.binary"]
+        if (app) setRule(app, !stream.isSink, device.name)
+        route(stream, device)
+    }
+    Instantiator {
+        model: audio.streams
+        delegate: QtObject {
+            required property PwNode modelData
+            readonly property string want: audio.wanted(modelData)
+            function go() { const d = audio.byName(want); if (d && d !== audio.deviceOf(modelData)) audio.route(modelData, d) }
+            onWantChanged: go()
+            Component.onCompleted: go()
+        }
+    }
     function setVolume(n, v) { if (n?.audio) n.audio.volume = v }
     function toggleMute(n) { if (n?.audio) n.audio.muted = !n.audio.muted }
     function makeDefault(n) {
