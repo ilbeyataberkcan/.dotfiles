@@ -29,6 +29,21 @@ Singleton {
         return Quickshell.hasThemeIcon(icon) ? Quickshell.iconPath(icon) : ""
     }
     function icon(name) { return source(entry(name)?.icon) || (name?.startsWith("/") ? "" : source(key(name))) }
+    // Search score, higher is better, 0 = no match: prefix > word start > substring > in-order letters (launcher's).
+    function score(text, q) {
+        if (!text) return 0
+        const s = text.toLowerCase(), i = s.indexOf(q)
+        if (i === 0) return 100
+        if (i > 0) return /[\s\-_.]/.test(s[i - 1]) ? 80 : 60
+        let j = 0
+        for (let k = 0; k < s.length && j < q.length; k++) if (s[k] === q[j]) j++
+        return j === q.length ? 20 : 0
+    }
+    // Names a desktop entry's sound can carry: id, name, window class and command (zen.desktop -> zen, Zen Browser, zen-browser).
+    function keysOf(e) {
+        const cmd = (e.command[0] ?? "").split("/").pop()
+        return [e.id, e.name, e.startupClass, /^(env|flatpak|sh|bash|gtk-launch)$/.test(cmd) ? "" : cmd].filter(s => s) // launchers name no app
+    }
     // Do two names from different services (Mpris, Pipewire, Hyprland) mean the same app?
     function same(a, b) {
         const strip = s => key(s).replace(/\.desktop$|-bin$|\.bin$/g, "").replace(/^[a-z][\w-]*\.[\w-]+\.(?:[\w-]+\.)*(?=[a-z][\w-]*$)/, "").replace(/[^a-z0-9]/g, "") // com.vendor.App -> app

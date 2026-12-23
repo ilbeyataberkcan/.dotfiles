@@ -43,22 +43,29 @@ Singleton {
     // be the device's object.serial as Spa:Id: WirePlumber links a name too, but only stores a serial for the next start.
     function route(stream, device) { if (device) Quickshell.execDetached(["pw-metadata", String(stream.id), "target.object", String(device.properties["object.serial"]), "Spa:Id"]) }
 
-    // Routing rules (Store.audioRules: { app, input, target }) keep every app on its own device whatever the default is.
-    // `app` is an application name or binary, any case. Outputs with no rule and no device of their own go to
-    // Store.fallbackSink ("" = follow the default output).
-    function ids(n) { return [n.properties["application.name"], n.properties["application.process.binary"]].filter(s => s).map(s => s.toLowerCase()) }
-    function ruleFor(n) { const k = ids(n); return Store.audioRules.find(r => r.input === !n.isSink && k.includes(r.app.toLowerCase())) ?? null }
+    // Routing rules (Store.audioRules: { app, keys?, input, target }) keep every app on its own device whatever the default
+    // is. A stream matches when any of its names is Apps.same as a rule key: `keys` come from the app's desktop entry
+    // (id, name, window class, command), so "Zen Browser" also catches the stream "Zen" of "zen-bin". Outputs with no
+    // rule and no device of their own go to Store.fallbackSink ("" = follow the default output).
+    function ids(n) { const p = n.properties; return [p["application.name"], p["application.process.binary"], p["application.icon-name"]].filter(s => s) }
+    function ruleFor(n) {
+        const k = ids(n)
+        return Store.audioRules.find(r => r.input === !n.isSink && (r.keys ?? [r.app]).some(a => k.some(b => Apps.same(a, b)))) ?? null
+    }
     function wanted(n) {
         if (!n.ready || !streams.includes(n)) return "" // loopbacks and filters are plumbing: routing Master Mix's loopback into a sink would loop
         const r = ruleFor(n), p = n.properties
         return r ? r.target : n.isSink && !p["target.object"] && !p["node.target"] ? Store.fallbackSink : ""
     }
     function byName(name) { return all.find(d => !d.isStream && d.name === name) ?? null }
-    function setRule(app, input, target) {
-        const k = app.trim().toLowerCase()
-        if (k) Store.audioRules = Store.audioRules.filter(r => r.input !== input || r.app.toLowerCase() !== k).concat([{ app: app.trim(), input, target }])
+    // Rules are JSON copies, so they are told apart by app + direction, never by object identity.
+    function setRule(app, input, target, keys) {
+        app = app.trim()
+        const old = Store.audioRules.find(r => r.input === input && r.app.toLowerCase() === app.toLowerCase())
+        keys = keys ?? old?.keys
+        if (app) Store.audioRules = Store.audioRules.filter(r => r !== old).concat([keys ? { app, keys, input, target } : { app, input, target }])
     }
-    function removeRule(rule) { Store.audioRules = Store.audioRules.filter(r => r !== rule) }
+    function removeRule(index) { Store.audioRules = Store.audioRules.filter((r, i) => i !== index) }
     // Picking a device for an app is remembered as its rule, so the next start goes there too.
     function routeApp(stream, device) {
         const app = stream.properties["application.name"] || stream.properties["application.process.binary"]
