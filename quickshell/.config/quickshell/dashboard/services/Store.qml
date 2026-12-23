@@ -28,7 +28,7 @@ Singleton {
             property bool bluetoothAtBoot: false
             property string bluetoothBootId
             property string lastSink       // last hardware output that was the default
-            property var audioRules: []    // { app, input, target }: Audio.qml
+            property var audioRules: []    // see audiorules.js
             property string fallbackSink: "Main Audio" // where apps without a rule play
             property var lastTrack: null   // { title, artist, art, url }
             property var clipTimes: ({})   // cliphist id -> when it was copied (cliphist keeps no times)

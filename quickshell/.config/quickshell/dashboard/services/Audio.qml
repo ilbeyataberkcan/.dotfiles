@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
+import "audiorules.js" as Rules
 
 Singleton {
     id: audio
@@ -43,43 +44,65 @@ Singleton {
     // be the device's object.serial as Spa:Id: WirePlumber links a name too, but only stores a serial for the next start.
     function route(stream, device) { if (device) Quickshell.execDetached(["pw-metadata", String(stream.id), "target.object", String(device.properties["object.serial"]), "Spa:Id"]) }
 
-    // Routing rules (Store.audioRules: { app, keys?, input, target }) keep every app on its own device whatever the default
-    // is. A stream matches when any of its names is Apps.same as a rule key: `keys` come from the app's desktop entry
-    // (id, name, window class, command), so "Zen Browser" also catches the stream "Zen" of "zen-bin". Outputs with no
-    // rule and no device of their own go to Store.fallbackSink ("" = follow the default output).
+    // Routing rules (Store.audioRules, matched by audiorules.js) send streams to a device whatever the default is. They
+    // know no particular app: a stream is an app (its names) playing something (its media.name, and the page URL when the
+    // app's media player reports one), and a rule names an app and optionally a part of it. The narrowest rule wins;
+    // outputs with no rule and no device of their own go to Store.fallbackSink ("" = follow the default output).
+    property var pages: ({}) // stream id -> page URL. Remembered, since a browser's player only reports its latest tab.
     function ids(n) { const p = n.properties; return [p["application.name"], p["application.process.binary"], p["application.icon-name"]].filter(s => s) }
-    function ruleFor(n) {
-        const k = ids(n)
-        return Store.audioRules.find(r => r.input === !n.isSink && (r.keys ?? [r.app]).some(a => k.some(b => Apps.same(a, b)))) ?? null
+    function title(n) { return n.properties["media.name"] ?? "" }
+    function pageOf(n) {
+        const t = title(n), p = Media.players.find(p => p.trackTitle && t.includes(p.trackTitle) && ids(n).some(a => Media.matches(p, a)))
+        return String(p?.metadata["xesam:url"] ?? "")
     }
-    function wanted(n) {
-        if (!n.ready || !streams.includes(n)) return "" // loopbacks and filters are plumbing: routing Master Mix's loopback into a sink would loop
-        const r = ruleFor(n), p = n.properties
-        return r ? r.target : n.isSink && !p["target.object"] && !p["node.target"] ? Store.fallbackSink : ""
+    // What decides where a stream goes: { rule, target }, rule null for the fallback, or null when nothing does.
+    function decide(n, name, url) {
+        if (!n.ready || !streams.includes(n)) return null // loopbacks and filters are plumbing: routing Master Mix's loopback into a sink would loop
+        const rule = Rules.find(Store.audioRules, { input: !n.isSink, names: ids(n), name, url }, Apps.same), p = n.properties
+        if (rule) return { rule, target: rule.target }
+        return n.isSink && Store.fallbackSink && !p["target.object"] && !p["node.target"] ? { rule: null, target: Store.fallbackSink } : null
     }
     function byName(name) { return all.find(d => !d.isStream && d.name === name) ?? null }
-    // Rules are JSON copies, so they are told apart by app + direction, never by object identity.
-    function setRule(app, input, target, keys) {
-        app = app.trim()
-        const old = Store.audioRules.find(r => r.input === input && r.app.toLowerCase() === app.toLowerCase())
-        keys = keys ?? old?.keys
-        if (app) Store.audioRules = Store.audioRules.filter(r => r !== old).concat([keys ? { app, keys, input, target } : { app, input, target }])
+    function setRule(rule) { Store.audioRules = Rules.put(Store.audioRules, rule) }
+    function removeRule(rule) { Store.audioRules = Rules.drop(Store.audioRules, rule) }
+    // Open streams this rule (null: the fallback) decides that are somewhere else, and moving them there. Editing a rule
+    // leaves open streams alone, so this is up to the user.
+    function strays(rule) {
+        return streams.filter(n => {
+            const d = decide(n, title(n), pages[n.id] ?? "")
+            return d && (rule ? d.rule && Rules.same(d.rule, rule) : !d.rule) && deviceOf(n)?.name !== d.target
+        })
     }
-    function removeRule(index) { Store.audioRules = Store.audioRules.filter((r, i) => i !== index) }
-    // Picking a device for an app is remembered as its rule, so the next start goes there too.
-    function routeApp(stream, device) {
-        const app = stream.properties["application.name"] || stream.properties["application.process.binary"]
-        if (app) setRule(app, !stream.isSink, device.name)
-        route(stream, device)
-    }
+    function gather(rule) { for (const n of strays(rule)) route(n, byName(rule ? rule.target : Store.fallbackSink)) }
+
+    // Routes a stream when it appears, and again only when what it plays changes which rule decides it. Between those,
+    // a device picked by hand stays.
     Instantiator {
-        model: audio.streams
+        model: ScriptModel { values: audio.streams } // keeps each stream's watcher while others come and go
         delegate: QtObject {
+            id: w
             required property PwNode modelData
-            readonly property string want: audio.wanted(modelData)
-            function go() { const d = audio.byName(want); if (d && d !== audio.deviceOf(modelData)) audio.route(modelData, d) }
-            onWantChanged: go()
-            Component.onCompleted: go()
+            readonly property string name: modelData.ready ? audio.title(modelData) : ""
+            readonly property string found: modelData.ready ? audio.pageOf(modelData) : ""
+            readonly property bool ready: modelData.ready
+            property string page
+            property int nodeId // modelData is gone by onDestruction
+            property var last: null // what it played at the last decision
+            function check() {
+                if (!ready) return
+                if (found && found !== page) { page = found; audio.pages = Object.assign({}, audio.pages, { [modelData.id]: found }) }
+                const before = last && audio.decide(modelData, last.name, last.url), now = audio.decide(modelData, name, page)
+                if (now && (!last || before?.target !== now.target)) {
+                    const d = audio.byName(now.target)
+                    if (d !== audio.deviceOf(modelData)) audio.route(modelData, d)
+                }
+                last = { name, url: page }
+            }
+            onReadyChanged: Qt.callLater(check)
+            onNameChanged: Qt.callLater(check)
+            onFoundChanged: Qt.callLater(check)
+            Component.onCompleted: { nodeId = modelData.id; Qt.callLater(check) }
+            Component.onDestruction: { const left = Object.assign({}, audio.pages); delete left[nodeId]; audio.pages = left }
         }
     }
     function setVolume(n, v) { if (n?.audio) n.audio.volume = v }

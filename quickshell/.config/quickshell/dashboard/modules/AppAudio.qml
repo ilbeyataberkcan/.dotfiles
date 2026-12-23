@@ -86,7 +86,7 @@ ColumnLayout {
                             checks: true
                             entries: (m.input ? Audio.sources : Audio.sinks).map(d => ({
                                 text: [Audio.name(d), Audio.port(d)].filter(s => s).join(" · "), checked: d === a.device, chip: Audio.isVirtual(d) ? "VIRTUAL" : "",
-                                run: () => Audio.routeApp(a.modelData, d) }))
+                                run: () => Audio.route(a.modelData, d) }))
                         }
                     }
                 }
