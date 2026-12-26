@@ -128,6 +128,7 @@ install_packages() {
         waybar
         quickshell
         inter-font
+        breeze-icons
         cliphist
         spotify-launcher
         scrcpy

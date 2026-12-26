@@ -48,7 +48,7 @@ luac -p nvim/.config/nvim/lua/v0/plugins/lsp.lua
 - Treat syntax checks + focused smoke runs as the required validation.
 ```bash
 # Smoke test one script (safe even if optional dependencies are missing)
-sh bin/scripts/waybar/pia-status.sh
+sh bin/scripts/waybar/battery-info.sh
 # Smoke test another script with graceful fallback behavior
 sh bin/scripts/waybar/git-context.sh
 # Headless Neovim smoke test

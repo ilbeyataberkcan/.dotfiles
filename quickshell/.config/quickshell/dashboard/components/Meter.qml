@@ -8,8 +8,8 @@ Rectangle {
     property PwNode node
     property bool active
     property bool silent // muted or at 0%: audio may flow, but none of it is heard
-    // Some apps (Spotify) don't label their channels, and Quickshell can't meter those.
-    readonly property bool measurable: !!node?.audio && node.audio.channels.length > 0 && !node.audio.channels.includes(PwAudioChannel.Unknown)
+    // Some apps (Spotify) don't label their channels, and pro-audio devices number them (AUX0…): Quickshell can't meter those.
+    readonly property bool measurable: !!node?.audio && node.audio.channels.length > 0 && !node.audio.channels.some(c => c === PwAudioChannel.Unknown || c >= PwAudioChannel.AuxRangeStart)
     property real level: 0
     property int quietFor: 0 // ms without signal since listening started
 

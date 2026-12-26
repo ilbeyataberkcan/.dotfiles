@@ -145,7 +145,6 @@ install_pacman_packages() {
         ghostty
         goverlay
         hyprland
-        hyprlauncher
         lib32-gamemode
         lib32-mangohud
         lib32-pipewire

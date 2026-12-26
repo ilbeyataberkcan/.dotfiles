@@ -82,7 +82,7 @@ Singleton {
         if (Dash.open) {
             const info = read(infoFile), mhz = (info.match(/^cpu MHz.*$/gm) ?? []).map(l => Number(l.split(":")[1]))
             if (mhz.length) ghz = mhz.reduce((a, b) => a + b, 0) / mhz.length / 1000
-            if (!cpuModel) cpuModel = (info.match(/^model name\s*: (.+)$/m)?.[1] ?? "CPU").replace(/\(R\)|\(TM\)|AMD |Intel |Core |CPU.*$|\d+-Core Processor|Processor| with .*$/g, "").replace(/\s+/g, " ").trim()
+            if (!cpuModel) cpuModel = (info.match(/^model name\s*: (.+)$/m)?.[1] ?? "CPU").replace(/\(R\)|\(TM\)/g, "").replace(/^\d+th Gen |AMD |Intel |Core |CPU.*$|@.*$|\d+-Core Processor|Processor| with .*$/g, "").replace(/\s+/g, " ").trim()
             if (tempFile.path) cpuTemp = Number(read(tempFile)) / 1000
             uptime = Number(read(uptimeFile).split(" ")[0])
             const io = { now }
