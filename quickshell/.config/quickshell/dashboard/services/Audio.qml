@@ -7,8 +7,8 @@ import "audiorules.js" as Rules
 
 Singleton {
     id: audio
-    // What the virtual devices of this setup are for (pipewire.conf.d); others just say "virtual device".
-    readonly property var notes: ({ "Main Audio": "feeds Carla", "Multimedia Audio": "feeds Carla", "Voice Chat Audio": "feeds Carla", "Master_Mix": "Carla's output", "Microphone FX": "end of FX chain" })
+    // Sinks Carla listens to (pipewire.conf.d): when one goes nowhere, Carla isn't running.
+    readonly property var carlaSinks: ["Main Audio", "Multimedia Audio", "Voice Chat Audio"]
 
     readonly property var all: Pipewire.nodes.values.filter(n => n.audio)
     PwObjectTracker { objects: audio.all } // volume, mute and properties are only live on tracked nodes
@@ -28,7 +28,7 @@ Singleton {
     readonly property var recording: streams.filter(n => !n.isSink)
 
     function name(n) { return !n ? "Not connected" : isVirtual(n) ? (n.description || n.name).replace(/ \(.*\)$/, "") : (n.nickname || n.description || n.name) }
-    function port(n) { return isVirtual(n) ? (notes[n.name] ?? "virtual device") : (n.properties["device.profile.description"] ?? "") }
+    function port(n) { return isVirtual(n) ? "" : (n.properties["device.profile.description"] ?? "") }
     function appName(n) { return n.properties["application.name"] || n.properties["application.process.binary"] || n.description || n.name }
 
     // The device a stream is linked to.
@@ -122,7 +122,7 @@ Singleton {
         const d = deviceOf(n), fallback = n.isSink ? sink : source
         const reroute = fallback && fallback !== d && !(n.isSink && isVirtual(fallback)) ? { fix: "Send to " + name(fallback), run: () => route(n, fallback) } : {}
         if (!d) return Object.assign({ warn: true, text: n.isSink ? "Not connected to any output." : "Not connected to any input." }, reroute)
-        if (n.isSink && goesNowhere(d)) return Object.assign({ warn: true, text: `Sent to ${name(d)}, which goes nowhere: ${/Carla/.test(notes[d.name]) ? "Carla isn't running" : "nothing is listening to it"}.` }, reroute)
+        if (n.isSink && goesNowhere(d)) return Object.assign({ warn: true, text: `Sent to ${name(d)}, which goes nowhere: ${carlaSinks.includes(d.name) ? "Carla isn't running" : "nothing is listening to it"}.` }, reroute)
         if (silent(d)) return { warn: true, text: `${n.isSink ? "Playing to" : "Recording from"} ${name(d)}, which is ${d.audio?.muted ? "muted" : "at 0%"}.`, fix: d.audio?.muted ? "Unmute device" : "Set to 64%",
             run: () => { d.audio.muted = false; if (d.audio.volume < 0.005) d.audio.volume = 0.64 } }
         return null
